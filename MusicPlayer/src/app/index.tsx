@@ -21,6 +21,7 @@ import GlassButton from "@/components/GlassButton";
 import Svg, { Path } from "react-native-svg";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -124,11 +125,11 @@ const SlideItem = ({
   });
 
   return (
-    <View style={{ width: SCREEN_WIDTH }} className="flex-1">
+    <View style={{ width: SCREEN_WIDTH, height: '100%' }} className="relative">
       <Animated.Image
         source={slide.image}
         resizeMode="cover"
-        className="absolute w-full h-full"
+        style={{ width: SCREEN_WIDTH, height: '100%', position: 'absolute' }}
       />
       <View className="absolute w-full h-full bg-black/20" />
       <SafeAreaView className="flex-1 justify-center p-8">
@@ -197,11 +198,11 @@ function ArrowLeft({
 
 export default function SmoothLandingScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isCompleted, setIsCompleted] = useState(false);
+  const router = useRouter();
 
   const scrollX = useSharedValue(0);
   const flatListRef = useRef<Animated.FlatList<any>>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // FIXED: Removed conflicting onMomentumScrollEnd from inside the handler definition block
   const scrollHandler = useAnimatedScrollHandler({
@@ -254,16 +255,6 @@ export default function SmoothLandingScreen() {
     });
   };
 
-  if (isCompleted) {
-    return (
-      <View className="flex-1 justify-center items-center bg-slate-950 p-6">
-        <Text className="text-emerald-400 font-black text-3xl">
-          🏠 Dashboard Unlocked
-        </Text>
-      </View>
-    );
-  }
-
   const isLastSlide = currentIndex === SLIDES.length - 1;
 
   return (
@@ -286,7 +277,7 @@ export default function SmoothLandingScreen() {
         />
 
         {/* Floating Controls Layer */}
-        <View className="absolute top-0 left-0 right-0 bottom-0 pointer-events-box-none justify-between p-6">
+        <View pointerEvents="box-none" className="absolute top-0 left-0 right-0 bottom-0 justify-between p-6">
           <SafeAreaView
             edges={["top"]}
             className="flex-row justify-between items-center w-full h-12"
@@ -340,7 +331,7 @@ export default function SmoothLandingScreen() {
             {isLastSlide ? (
               <GlassButton
                 title="Continue to App"
-                onPress={() => setIsCompleted(true)}
+                onPress={() => router.replace("/dashboard")}
                 theme={SLIDES[currentIndex].glassTheme}
                 style={{
                   width: "100%",
